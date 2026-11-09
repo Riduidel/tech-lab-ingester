@@ -208,6 +208,9 @@
                 <version>${jacoco.version}</version>
                 <configuration>
                     <excludes>
+                        <exclude>sun/**/*</exclude>
+                        <exclude>java/**/*</exclude>
+                        <exclude>javax/**/*</exclude>
                         <exclude>**/librariesio/model/*</exclude>
                         <exclude>**/ingester/model/*</exclude>
                         <exclude>**/github/model/*</exclude>
@@ -397,11 +400,12 @@
 
         <profile>
             <id>update-target-coverage</id>
-            <activation>
+            <!--            <activation>
                 <file>
                     <exists>target/site/jacoco/index.html</exists>
                 </file>
             </activation>
+-->
             <build>
                 <plugins>
                     <plugin>
