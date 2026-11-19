@@ -182,18 +182,30 @@
                                 <requireProperty>
                                     <property>tech-lab-ingester.stackexchange.api.key</property>
                                     <message>tech-lab-ingester.stackexchange.api.key must be specified.</message>
+                                    <!-- There must be a non-empty and non "NONE" token (see https://stackoverflow.com/a/2387072/15619) -->
+                                    <regex>^((?!NONE).)+$</regex>
+                                    <regexMessage>tech-lab-ingester.stackexchange.api.key must be specified and different from NONE (which is the default value set in base POM).</regexMessage>
                                 </requireProperty>
                                 <requireProperty>
                                     <property>tech-lab-ingester.libraries.io.token</property>
                                     <message>tech-lab-ingester.libraries.io.token must be specified.</message>
+                                    <!-- There must be a non-empty and non "NONE" token (see https://stackoverflow.com/a/2387072/15619) -->
+                                    <regex>^((?!NONE).)+$</regex>
+                                    <regexMessage>tech-lab-ingester.libraries.io.token must be specified and different from NONE (which is the default value set in base POM).</regexMessage>
                                 </requireProperty>
                                 <requireProperty>
                                     <property>tech-lab-ingester.github.token</property>
                                     <message>tech-lab-ingester.github.token must be specified.</message>
+                                    <!-- There must be a non-empty and non "NONE" token (see https://stackoverflow.com/a/2387072/15619) -->
+                                    <regex>^((?!NONE).)+$</regex>
+                                    <regexMessage>tech-lab-ingester.github.token must be specified and different from NONE (which is the default value set in base POM).</regexMessage>
                                 </requireProperty>
                                 <requireProperty>
                                     <property>tech-lab-ingester.bigQuery.projectId</property>
                                     <message>tech-lab-ingester.bigQuery.projectId must be specified.</message>
+                                    <!-- There must be a non-empty and non "NONE" token (see https://stackoverflow.com/a/2387072/15619) -->
+                                    <regex>^((?!NONE).)+$</regex>
+                                    <regexMessage>tech-lab-ingester.bigQuery.projectId must be specified and different from NONE (which is the default value set in base POM).</regexMessage>
                                 </requireProperty>
                             </rules>
                         </configuration>
