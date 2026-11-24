@@ -44,6 +44,7 @@ public class AddMissingFields extends EndpointRouteBuilder {
 	boolean overrideMappings;
 	*/
 	
+	@Inject
 	@RestClient LibrariesIOClient librariesIo;
 
 	TechnologyRepositoryProcessor technologies;
@@ -144,7 +145,7 @@ public class AddMissingFields extends EndpointRouteBuilder {
 				.filter(p -> !rejectedPlatforms.contains(p.getName()))
 				.collect(Collectors.toMap(p -> getDomain(p), Platform::getName));
 	}
-	
+
 	public String getDomain(Platform p) {
 		try {
 			URI uri = new URI(p.getHomepage());

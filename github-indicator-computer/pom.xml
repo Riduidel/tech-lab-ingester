@@ -170,13 +170,6 @@
             <artifactId>jilt</artifactId>
             <scope>provided</scope>
         </dependency>
-        <dependency>
-            <groupId>com.zenika.tech-lab</groupId>
-            <artifactId>common</artifactId>
-            <version>${project.version}</version>
-            <type>test-jar</type>
-            <scope>test</scope>
-        </dependency>
 
         <!-- Testing -->
         <dependency>
