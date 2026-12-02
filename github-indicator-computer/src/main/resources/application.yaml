@@ -21,22 +21,6 @@
               enabled: false
 
     indicators:
-      computations:
-        findAllPriorized:
-          sql: |
-            SELECT * from indicator_computation ic 
-            ORDER BY
-              CASE
-                WHEN ic.technology_id in :priorized then 0
-                WHEN ic.technology_id not in :priorized then 1
-              END,
-              ic.indicator_date asc
-              ;
-        interesting:
-          technologies:
-            - 2    # React
-            - 17   # Vue
-            - 2410 # Angular
 
       github:
         stars:
@@ -214,23 +198,6 @@
               WHERE REPO_OWNER=:owner AND REPO_NAME=:name
               GROUP BY EXTRACT(YEAR FROM FORK_DATE), EXTRACT(MONTH FROM FORK_DATE);
 
-      stackexchange:
-        override:
-          mappings: false
-        questions:
-          sql: |
-            select 
-              STRFTIME('%Y', p.CreationDate ) as creation_year, 
-              STRFTIME('%m', p.CreationDate ) as creation_month, 
-              COUNT(*) as questions_per_month
-            from Posts p
-            where p.PostTypeId=1
-            and p.Tags like :tag
-            and p.CreationDate between :start and :end
-            group by creation_year, creation_month
-            order by creation_year, creation_month
-            ;
-
     projects:
       per:
         page: 10
@@ -290,13 +257,6 @@ quarkus:
     jdbc:
       max-size: 100
 
-    # Named datasource (SQLite)
-    stackoverflow:
-      db-kind: sqlite
-      jdbc:
-        url: jdbc:sqlite:/home/nicolas-delsaux/Téléchargements/stackoverflow.com.sqlite
-        min-size: 1
-        acquisition-timeout: 99999999
 
   flyway:
     migrate-at-start: true
@@ -312,9 +272,7 @@ quarkus:
       com.zenika.tech.lab.ingester.model,
       com.zenika.tech.lab.ingester.indicators.github.model,
       com.zenika.tech.lab.ingester.indicators.stackoverflow.model
-    stackoverflow:
-      datasource: stackoverflow
-      packages: com.zenika.tech.lab.ingester.indicators.stackoverflow.dump
+
 
   http:
     port: 9000
