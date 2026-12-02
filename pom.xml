@@ -5,31 +5,52 @@
 
     <groupId>com.zenika.tech-lab</groupId>
     <artifactId>tech-lab-ingester</artifactId>
-    <version>${revision}</version>
+    <version>local-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>common</module>
+        <module>libraries-reader</module>
+        <module>indicator-computations-interface</module>
+        <module>github-indicator-computer</module>
+        <module>download-indicator-computer</module>
+        <module>stackexchange-indicator-computer</module>
+        <module>indicator-computations-orchestrator</module>
+        <module>exporter</module>
+        <module>main</module>
+    </modules>
 
     <properties>
         <quarkus.package.jar.type>uber-jar</quarkus.package.jar.type>
-        <!-- This version number makes no sense, cause it has to be changed in
-		GitHub Actions (see on_release_build_version.yaml) -->
         <revision>local-SNAPSHOT</revision>
         <compiler-plugin.version>3.13.0</compiler-plugin.version>
         <java.version>21</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
+
+        <!-- Framework Versions -->
         <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
+        <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
         <quarkus.platform.version>3.30.5</quarkus.platform.version>
         <camel.version>4.16.0</camel.version>
-        <skipITs>true</skipITs>
-        <surefire-plugin.version>3.5.0</surefire-plugin.version>
-        <!-- Jacoco auto-increasing tests configuration -->
+        <jilt.version>1.9</jilt.version>
         <jacoco.version>0.8.12</jacoco.version>
+        <surefire-plugin.version>3.5.0</surefire-plugin.version>
+
+        <!-- Default Enforcer Properties (Override in CI/CD or CLI) -->
+        <tech-lab-ingester.stackexchange.api.key>NONE</tech-lab-ingester.stackexchange.api.key>
+        <tech-lab-ingester.github.token>NONE</tech-lab-ingester.github.token>
+        <tech-lab-ingester.libraries.io.token>NONE</tech-lab-ingester.libraries.io.token>
+        <tech-lab-ingester.bigQuery.projectId>NONE</tech-lab-ingester.bigQuery.projectId>
+
+        <skipITs>true</skipITs>
         <jacoco.covered.instructions.target.percentage>0.19</jacoco.covered.instructions.target.percentage>
-        <chappie-extension.version>1.5.0</chappie-extension.version>
     </properties>
+
     <dependencyManagement>
         <dependencies>
+            <!-- 1. Quarkus Platform BOM -->
             <dependency>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>${quarkus.platform.artifact-id}</artifactId>
@@ -37,6 +58,7 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- 2. Quarkus Camel BOM -->
             <dependency>
                 <groupId>${quarkus.platform.group-id}</groupId>
                 <artifactId>quarkus-camel-bom</artifactId>
@@ -44,265 +66,104 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <!-- 3. Camel Core BOM -->
+            <dependency>
+                <groupId>org.apache.camel</groupId>
+                <artifactId>camel-bom</artifactId>
+                <version>${camel.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- 4. Quarkiverse & Third-party Libraries -->
+            <dependency>
+                <groupId>io.hawt</groupId>
+                <artifactId>hawtio-quarkus</artifactId>
+                <version>4.6.2</version>
+            </dependency>
+            <dependency>
+                <groupId>io.quarkiverse.bucket4j</groupId>
+                <artifactId>quarkus-bucket4j</artifactId>
+                <version>1.0.7</version>
+            </dependency>
+            <dependency>
+                <groupId>io.quarkiverse.jdbc</groupId>
+                <artifactId>quarkus-jdbc-sqlite</artifactId>
+                <version>3.0.11</version>
+            </dependency>
+            <dependency>
+                <groupId>io.smallrye</groupId>
+                <artifactId>smallrye-graphql-client-generator</artifactId>
+                <version>2.16.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.camel</groupId>
+                <artifactId>camel-google-storage</artifactId>
+                <version>${camel.version}</version>
+            </dependency>
+
+            <!-- 5. Utility Libraries -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-collections4</artifactId>
+                <version>4.4</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-lang3</artifactId>
+                <version>3.17.0</version>
+            </dependency>
+            <dependency>
+                <groupId>cc.jilt</groupId>
+                <artifactId>jilt</artifactId>
+                <version>${jilt.version}</version>
+                <scope>provided</scope>
+            </dependency>
+
+            <!-- 6. Test Dependencies -->
+            <dependency>
+                <groupId>org.assertj</groupId>
+                <artifactId>assertj-core</artifactId>
+                <version>3.27.3</version>
+                <scope>test</scope>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
-    <dependencies>
-        <dependency>
-            <groupId>io.hawt</groupId>
-            <artifactId>hawtio-quarkus</artifactId>
-            <version>4.6.2</version>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkiverse.bucket4j</groupId>
-            <artifactId>quarkus-bucket4j</artifactId>
-            <version>1.0.7</version>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkiverse.jdbc</groupId>
-            <artifactId>quarkus-jdbc-sqlite</artifactId>
-            <version>3.0.11</version>
-        </dependency>
-        <!--        <dependency>
-            <groupId>io.quarkiverse.chappie</groupId>
-            <artifactId>quarkus-chappie</artifactId>
-            <version>${chappie-extension.version}</version>
-        </dependency>
--->
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-arc</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-cache</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-config-yaml</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-flyway</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-hibernate-orm-panache</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-jdbc-postgresql</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-rest-client-jackson</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-smallrye-fault-tolerance</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-smallrye-graphql-client</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-undertow</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-vertx</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>io.smallrye</groupId>
-            <artifactId>smallrye-graphql-client-generator</artifactId>
-            <version>2.16.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel</groupId>
-            <artifactId>camel-endpointdsl</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.camel</groupId>
-            <artifactId>camel-google-storage</artifactId>
-            <version>${camel.version}</version>
-        </dependency>
-
-        <!--        <dependency>
-            <groupId>org.apache.camel</groupId>
-            <artifactId>camel-parquet-avro</artifactId>
-            <version>${camel.version}</version>
-             use the same version as your Camel core version 
-        </dependency>
--->
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-bean</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-csimple</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-csv</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-csv</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-direct</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-http</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-jackson</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-jdbc</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-jpa</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-log</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-management</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-ognl</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-quartz</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-seda</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-snakeyaml</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-sql</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-timer</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-xml-jaxb</artifactId>
-        </dependency>
-
-        <!--		<dependency>
-			<groupId>org.apache.camel</groupId>
-			<artifactId>camel-csimple-joor</artifactId>
-			<version>${camel.version}</version>
-			<scope>provided</scope>
-		</dependency>
--->
-
-        <!-- https://mvnrepository.com/artifact/org.apache.commons/commons-collections4 -->
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-collections4</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-        </dependency>
-        <!--		<dependency>
-			<groupId>io.github.ncasaux</groupId>
-			<artifactId>camel-plantuml-jar</artifactId>
-			<version>1.8.0</version>
-		</dependency>
--->
-        <dependency>
-            <groupId>cc.jilt</groupId>
-            <artifactId>jilt</artifactId>
-            <version>1.9</version>
-            <scope>provided</scope>
-            <!-- Jilt is not needed at runtime -->
-        </dependency>
-
-        <!-- Leave test dependencies at the end, because there will be scoping issues otherwise with
-		commons-lang3-->
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit5</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit5-component</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-junit5-mockito</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-junit5</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-mock</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <version>3.27.3</version>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
-
     <build>
         <defaultGoal>verify</defaultGoal>
+        <pluginManagement>
+            <plugins>
+                <!-- Quarkus Plugin configured here, applied only in runnable modules (e.g. main) -->
+                <plugin>
+                    <groupId>${quarkus.platform.group-id}</groupId>
+                    <artifactId>quarkus-maven-plugin</artifactId>
+                    <version>${quarkus.platform.version}</version>
+                    <extensions>true</extensions>
+                    <configuration>
+                        <systemProperties>
+                            <api.version>1.44</api.version>
+                            <tech-lab-ingester.stackexchange.api.key>${tech-lab-ingester.stackexchange.api.key}</tech-lab-ingester.stackexchange.api.key>
+                            <tech-lab-ingester.github.token>${tech-lab-ingester.github.token}</tech-lab-ingester.github.token>
+                            <tech-lab-ingester.libraries.io.token>${tech-lab-ingester.libraries.io.token}</tech-lab-ingester.libraries.io.token>
+                        </systemProperties>
+                    </configuration>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>build</goal>
+                                <goal>generate-code</goal>
+                                <goal>generate-code-tests</goal>
+                                <goal>native-image-agent</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
         <plugins>
-            <plugin>
-                <groupId>${quarkus.platform.group-id}</groupId>
-                <artifactId>quarkus-maven-plugin</artifactId>
-                <version>${quarkus.platform.version}</version>
-                <extensions>true</extensions>
-                <configuration>
-                    <systemProperties>
-                        <api.version>1.44</api.version>
-                        <tech-lab-ingester.stackexchange.api.key>${tech-lab-ingester.stackexchange.api.key}</tech-lab-ingester.stackexchange.api.key>
-                        <tech-lab-ingester.github.token>${tech-lab-ingester.github.token}</tech-lab-ingester.github.token>
-                        <tech-lab-ingester.libraries.io.token>${tech-lab-ingester.libraries.io.token}</tech-lab-ingester.libraries.io.token>
-                    </systemProperties>
-                </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>build</goal>
-                            <goal>generate-code</goal>
-                            <goal>generate-code-tests</goal>
-                            <goal>native-image-agent</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
+            <!-- Maven Enforcer Plugin -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
@@ -320,25 +181,27 @@
                                 </requireJavaVersion>
                                 <requireProperty>
                                     <property>tech-lab-ingester.stackexchange.api.key</property>
-                                    <message><![CDATA[tech-lab-ingester.stackexchange.api.key must be specified.]]></message>
+                                    <message>tech-lab-ingester.stackexchange.api.key must be specified.</message>
                                 </requireProperty>
                                 <requireProperty>
                                     <property>tech-lab-ingester.libraries.io.token</property>
-                                    <message><![CDATA[tech-lab-ingester.libraries.io.token must be specified.]]></message>
+                                    <message>tech-lab-ingester.libraries.io.token must be specified.</message>
                                 </requireProperty>
                                 <requireProperty>
                                     <property>tech-lab-ingester.github.token</property>
-                                    <message><![CDATA[tech-lab-ingester.github.token must be specified.]]></message>
+                                    <message>tech-lab-ingester.github.token must be specified.</message>
                                 </requireProperty>
                                 <requireProperty>
                                     <property>tech-lab-ingester.bigQuery.projectId</property>
-                                    <message><![CDATA[tech-lab-ingester.bigQuery.projectId must be specified.]]></message>
+                                    <message>tech-lab-ingester.bigQuery.projectId must be specified.</message>
                                 </requireProperty>
                             </rules>
                         </configuration>
                     </execution>
                 </executions>
             </plugin>
+
+            <!-- JaCoCo Coverage Plugin -->
             <plugin>
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
@@ -349,7 +212,6 @@
                         <exclude>**/ingester/model/*</exclude>
                         <exclude>**/github/model/*</exclude>
                         <exclude>**/stackoverflow/model/*</exclude>
-                        <!-- Standard set of exclusions-->
                         <exclude>**/annotations/*</exclude>
                         <exclude>**/enums/*</exclude>
                         <exclude>**/exceptions/*</exclude>
@@ -399,21 +261,23 @@
                 </executions>
             </plugin>
 
+            <!-- Compiler Plugin -->
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${compiler-plugin.version}</version>
                 <configuration>
                     <parameters>true</parameters>
-                    <!-- See https://maven.apache.org/plugins/maven-compiler-plugin-4.x/examples/annotation-processor.html -->
                     <annotationProcessorPaths>
                         <path>
                             <groupId>cc.jilt</groupId>
                             <artifactId>jilt</artifactId>
-                            <version>1.9</version>
+                            <version>${jilt.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>
+
+            <!-- Surefire Plugin -->
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${surefire-plugin.version}</version>
@@ -428,6 +292,8 @@
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
+
+            <!-- Failsafe Plugin -->
             <plugin>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <version>${surefire-plugin.version}</version>
@@ -457,6 +323,7 @@
             <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
         </license>
     </licenses>
+
     <developers>
         <developer>
             <id>Riduidel</id>
@@ -467,18 +334,19 @@
             </roles>
         </developer>
     </developers>
+
     <scm>
-        <!-- We use https connections for using tech-lab-ingester.github.token as
-		password -->
         <connection>scm:git:https://git@github.com/Riduidel/tech-lab-ingester.git</connection>
         <developerConnection>scm:git:https://git@github.com/Riduidel/tech-lab-ingester.git</developerConnection>
         <url>https://github.com/Riduidel/tech-lab-ingester.git</url>
         <tag>HEAD</tag>
     </scm>
+
     <issueManagement>
         <system>GitHub</system>
         <url>https://github.com/Riduidel/tech-lab-ingester/issues</url>
     </issueManagement>
+
     <distributionManagement>
         <repository>
             <id>github</id>
@@ -500,6 +368,7 @@
                 <quarkus.native.enabled>true</quarkus.native.enabled>
             </properties>
         </profile>
+
         <profile>
             <id>generate-json-client</id>
             <build>
@@ -525,15 +394,12 @@
                 </plugins>
             </build>
         </profile>
+
         <profile>
-            <!-- This profile will read the jacoco report file to change
-		the value of the jacoco treshold (the best way to have code quality raising).
-		It is intended to be run in Jenkins on master branch -->
             <id>update-target-coverage</id>
             <activation>
                 <file>
-                    <!-- Yup, it's an always-active profile -->
-                    <exists>pom.xml</exists>
+                    <exists>target/site/jacoco/index.html</exists>
                 </file>
             </activation>
             <build>
@@ -541,6 +407,7 @@
                     <plugin>
                         <groupId>org.codehaus.gmaven</groupId>
                         <artifactId>groovy-maven-plugin</artifactId>
+                        <version>2.1.1</version>
                         <dependencies>
                             <dependency>
                                 <groupId>org.jsoup</groupId>
@@ -554,10 +421,9 @@
                                 <goals>
                                     <goal>execute</goal>
                                 </goals>
-                                <!-- We have to put this one in verify to make sure all tests are done-->
                                 <phase>verify</phase>
                                 <configuration>
-                                    <source>src/build/groovy/updateJacocoTarget.groovy</source>
+                                    <source>build/groovy/updateJacocoTarget.groovy</source>
                                 </configuration>
                             </execution>
                         </executions>
@@ -565,11 +431,11 @@
                 </plugins>
             </build>
         </profile>
+
         <profile>
             <id>Make my code spotless!</id>
             <activation>
                 <file>
-                    <!-- Yup, it's an always-active profile -->
                     <exists>pom.xml</exists>
                 </file>
             </activation>
@@ -579,12 +445,10 @@
                         <groupId>com.diffplug.spotless</groupId>
                         <artifactId>spotless-maven-plugin</artifactId>
                         <version>2.43.0</version>
-                        <!-- Beware! order of elements declaration IS important -->
                         <configuration>
                             <pom>
                                 <sortPom>
                                     <encoding>UTF-8</encoding>
-                                    <!-- The encoding of the pom files -->
                                     <indentSchemaLocation>true</indentSchemaLocation>
                                     <predefinedSortOrder>custom_1</predefinedSortOrder>
                                     <sortDependencies>scope,groupId,artifactId</sortDependencies>
@@ -594,7 +458,7 @@
                         </configuration>
                         <executions>
                             <execution>
-                                <id><![CDATA[Perform all formatting operations at once]]></id>
+                                <id>Perform all formatting operations at once</id>
                                 <goals>
                                     <goal>apply</goal>
                                 </goals>
