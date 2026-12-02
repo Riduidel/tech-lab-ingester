@@ -262,6 +262,7 @@
         page: 10
         platform: 1000
 
+
 camel:
   threadpool:
     pool-size: 5
