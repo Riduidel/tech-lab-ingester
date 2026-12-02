@@ -204,12 +204,6 @@
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-lang3</artifactId>
         </dependency>
-        <dependency>
-            <groupId>cc.jilt</groupId>
-            <artifactId>jilt</artifactId>
-            <scope>provided</scope>
-            <!-- Jilt is not needed at runtime -->
-        </dependency>
         <!--		<dependency>
         <groupId>io.github.ncasaux</groupId>
         <artifactId>camel-plantuml-jar</artifactId>
@@ -219,7 +213,6 @@
         <dependency>
             <groupId>cc.jilt</groupId>
             <artifactId>jilt</artifactId>
-            <version>1.9</version>
             <scope>provided</scope>
             <!-- Jilt is not needed at runtime -->
         </dependency>

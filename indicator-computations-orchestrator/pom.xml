@@ -9,12 +9,6 @@
     </parent>
     <artifactId>indicator-computations-orchestrator</artifactId>
 
-    <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>${quarkus.platform.group-id}</groupId>
@@ -129,10 +123,6 @@
         </dependency>
         <dependency>
             <groupId>org.apache.camel.quarkus</groupId>
-            <artifactId>camel-quarkus-csv</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.camel.quarkus</groupId>
             <artifactId>camel-quarkus-direct</artifactId>
         </dependency>
         <dependency>
@@ -200,7 +190,6 @@
         <dependency>
             <groupId>cc.jilt</groupId>
             <artifactId>jilt</artifactId>
-            <version>1.9</version>
             <scope>provided</scope>
             <!-- Jilt is not needed at runtime -->
         </dependency>

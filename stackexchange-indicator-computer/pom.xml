@@ -196,12 +196,6 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>cc.jilt</groupId>
-            <artifactId>jilt</artifactId>
-            <version>1.9</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
             <groupId>com.zenika.tech-lab</groupId>
             <artifactId>common</artifactId>
             <version>${project.version}</version>

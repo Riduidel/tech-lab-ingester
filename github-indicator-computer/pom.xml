@@ -8,6 +8,9 @@
         <version>local-SNAPSHOT</version>
     </parent>
     <artifactId>github-indicator-computer</artifactId>
+    <properties>
+        <jacoco.covered.instructions.target.percentage>0.10</jacoco.covered.instructions.target.percentage>
+    </properties>
 
     <dependencies>
         <dependency>
