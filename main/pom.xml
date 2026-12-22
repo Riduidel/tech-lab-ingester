@@ -12,6 +12,7 @@
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jacoco.covered.instructions.target.percentage>0.49</jacoco.covered.instructions.target.percentage>
     </properties>
     <dependencies>
         <dependency>
@@ -35,7 +36,17 @@
         </dependency>
         <dependency>
             <groupId>com.zenika.tech-lab</groupId>
+            <artifactId>download-indicator-computer</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zenika.tech-lab</groupId>
             <artifactId>exporter</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zenika.tech-lab</groupId>
+            <artifactId>github-indicator-computer</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>

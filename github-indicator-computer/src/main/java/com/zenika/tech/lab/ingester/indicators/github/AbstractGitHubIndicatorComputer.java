@@ -1,6 +1,6 @@
 package com.zenika.tech.lab.ingester.indicators.github;
 
-import com.zenika.tech.lab.ingester.indicators.IndicatorComputer;
+import indicators.IndicatorComputer;
 import com.zenika.tech.lab.ingester.indicators.github.graphql.GitHubGraphqlException;
 import com.zenika.tech.lab.ingester.indicators.github.graphql.GitHubGraphqlFacade;
 import com.zenika.tech.lab.ingester.indicators.github.graphql.entities.PageableHistory;

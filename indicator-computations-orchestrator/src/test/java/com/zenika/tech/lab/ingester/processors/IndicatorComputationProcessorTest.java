@@ -71,7 +71,7 @@ class IndicatorComputationProcessorTest extends CamelQuarkusTestSupport {
 		// When
 		Iterable<IndicatorComputation> allIndicatorComputations = tested.findAllPriorized();
 		List<IndicatorComputation> indicatorComputations = StreamSupport.stream(allIndicatorComputations.spliterator(), false)
-				.limit(10*INDICATORS_COUNT)
+				.limit(10*Math.max(INDICATORS_COUNT, 1))
 				.collect(Collectors.toList());
 		// Then
 		Assertions.assertThat(indicatorComputations)

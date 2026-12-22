@@ -14,7 +14,7 @@ import org.apache.camel.support.processor.idempotent.MemoryIdempotentRepository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
-import com.zenika.tech.lab.ingester.indicators.IndicatorComputer;
+import indicators.IndicatorComputer;
 
 @ApplicationScoped
 public class DownloadCountIndicatorComputer extends EndpointRouteBuilder implements IndicatorComputer {

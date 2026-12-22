@@ -1,23 +1,25 @@
 package com.zenika.tech.lab.ingester.indicators.stackoverflow;
 
+import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.zenika.tech.lab.ingester.Constants;
-//import com.zenika.tech.lab.ingester.indicators.stackoverflow.model.KnownTechnologyBuilder;
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.SoftAssertions;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.zenika.tech.lab.ingester.indicators.stackoverflow.Tags.StackOverflow;
-import com.zenika.tech.lab.ingester.indicators.stackoverflow.model.KnownTechnology;
+import com.zenika.tech.lab.ingester.indicators.stackoverflow.api.entities.TagDefinition;
 import com.zenika.tech.lab.ingester.indicators.stackoverflow.model.Tag;
 import com.zenika.tech.lab.ingester.model.Technology;
+import com.zenika.tech.lab.ingester.model.TechnologyRepository;
 
 import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
@@ -57,6 +59,8 @@ where sttt.technology_id is null
  */
 @QuarkusTest
 class TagServiceDetectTagsTest {
+
+	@Inject TechnologyRepository technologies;
 
 	@Inject TagService tested;
 
@@ -131,20 +135,27 @@ class TagServiceDetectTagsTest {
 	@MethodSource
 	@TestTransaction
 	void can_register_tags_for_technology(Technology source, List<Tag> expected) {
+		// Given
+		source.id = null;
+		Technology technology = technologies.findOrCreate(source);
+		List<Tag> expectedTags = expected.stream()
+			.map(t -> new TagDefinition(t.name, 1, false, Collections.emptyList(), false, false, LocalDate.now()))
+			.map(t -> tested.maybePersist("stackoverflow", t))
+			.collect(Collectors.toList());
 		// When
-		tested.registerTagsFor(source);
+		tested.registerTagsFor(technology);
 		// Then
 		SoftAssertions.assertSoftly(assertions -> {
-			assertions.assertThat(tested.isKnownTechnology(source))
+			assertions.assertThat(tested.isKnownTechnology(technology))
 				.describedAs("Technology is known")
 				.isTrue();
-			assertions.assertThat(tested.hasTagsFor(source))
+			assertions.assertThat(tested.hasTagsFor(technology))
 				.describedAs("There are tags linked to that technology")
 				.isTrue();
-			Set<Tag> found = tested.getTagsFor(source);
+			Set<Tag> found = tested.getTagsFor(technology);
 			Assertions.assertThat(found)
 				.usingElementComparatorOnFields("site", "name")
-				.containsAll(expected);
+				.containsAll(expectedTags);
 		});
 	}
 

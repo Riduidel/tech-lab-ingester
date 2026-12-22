@@ -9,12 +9,17 @@
     </parent>
     <artifactId>github-indicator-computer</artifactId>
     <properties>
-        <jacoco.covered.instructions.target.percentage>0.11</jacoco.covered.instructions.target.percentage>
+        <jacoco.covered.instructions.target.percentage>0.37</jacoco.covered.instructions.target.percentage>
     </properties>
     <dependencies>
         <dependency>
             <groupId>com.zenika.tech-lab</groupId>
             <artifactId>common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.zenika.tech-lab</groupId>
+            <artifactId>indicator-computations-interface</artifactId>
             <version>${project.version}</version>
         </dependency>
 
